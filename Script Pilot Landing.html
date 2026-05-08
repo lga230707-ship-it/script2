@@ -1135,5 +1135,419 @@
     </div>
   </footer>
 
+
+  <!-- ── Modals & API wiring ─────────────────────────────────────────────── -->
+  <style>
+    /* Overlay */
+    .sp-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .sp-overlay.open { display: flex; }
+
+    /* Modal box */
+    .sp-modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px 32px;
+      width: 100%;
+      max-width: 420px;
+      position: relative;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.6);
+    }
+    .sp-modal h3 {
+      font-family: 'Fraunces', Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .sp-modal .sp-modal-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+    .sp-modal-close {
+      position: absolute;
+      top: 14px; right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 20px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+    .sp-modal-close:hover { color: var(--text); }
+
+    /* Form fields */
+    .sp-field { margin-bottom: 14px; }
+    .sp-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .sp-field input,
+    .sp-field textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 14px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .sp-field input:focus,
+    .sp-field textarea:focus { border-color: var(--accent); }
+    .sp-field textarea { min-height: 80px; }
+
+    /* Auth tab switcher */
+    .sp-tabs {
+      display: flex;
+      gap: 0;
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 4px;
+      margin-bottom: 22px;
+    }
+    .sp-tab {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.15s;
+      border: none;
+      background: none;
+    }
+    .sp-tab.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .sp-modal-footer {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    /* Toast */
+    .sp-toast-rack {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .sp-toast {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 14px;
+      color: var(--text);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+      max-width: 320px;
+      animation: toast-in 0.25s ease;
+      pointer-events: auto;
+    }
+    .sp-toast.success { border-color: rgba(52,211,153,0.4); }
+    .sp-toast.error   { border-color: rgba(239,68,68,0.4); }
+    @keyframes toast-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+
+  <!-- Auth modal -->
+  <div class="sp-overlay" id="authOverlay">
+    <div class="sp-modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <button class="sp-modal-close" id="authClose" aria-label="Close">&times;</button>
+      <h3 id="authTitle">Welcome back</h3>
+      <p class="sp-modal-sub">Sign in or create your free account.</p>
+      <div class="sp-tabs">
+        <button class="sp-tab active" id="tabLogin">Sign in</button>
+        <button class="sp-tab" id="tabRegister">Create account</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="sp-field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" placeholder="you@example.com" required />
+        </div>
+        <div class="sp-field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="authSubmit" style="margin-top:4px;">Sign in</button>
+      </form>
+      <p class="sp-modal-footer">By continuing you agree to our <a href="#" style="color:var(--accent-2)">Terms</a> and <a href="#" style="color:var(--accent-2)">Privacy Policy</a>.</p>
+    </div>
+  </div>
+
+  <!-- Demo booking modal -->
+  <div class="sp-overlay" id="demoOverlay">
+    <div class="sp-modal" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+      <button class="sp-modal-close" id="demoClose" aria-label="Close">&times;</button>
+      <h3 id="demoTitle">Book a demo</h3>
+      <p class="sp-modal-sub">We'll show you everything in 20 minutes. No sales pressure.</p>
+      <form id="demoForm" novalidate>
+        <div class="sp-field">
+          <label for="demoName">Full name</label>
+          <input id="demoName" type="text" placeholder="Jamie Liu" required />
+        </div>
+        <div class="sp-field">
+          <label for="demoEmail">Work email</label>
+          <input id="demoEmail" type="email" placeholder="you@studio.com" required />
+        </div>
+        <div class="sp-field">
+          <label for="demoCompany">Company / production (optional)</label>
+          <input id="demoCompany" type="text" placeholder="A24, HBO, indie…" />
+        </div>
+        <div class="sp-field">
+          <label for="demoMessage">Anything you'd like us to know? (optional)</label>
+          <textarea id="demoMessage" placeholder="Team size, use case…"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="demoSubmit">Request demo</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast rack -->
+  <div class="sp-toast-rack" id="toastRack" aria-live="polite"></div>
+
+  <script>
+    /* ── Helpers ─────────────────────────────────────────────────────────── */
+    const $ = id => document.getElementById(id);
+
+    function toast(msg, type = 'success') {
+      const rack = $('toastRack');
+      const el = document.createElement('div');
+      el.className = `sp-toast ${type}`;
+      el.textContent = msg;
+      rack.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }
+
+    async function apiFetch(path, opts = {}) {
+      const token = localStorage.getItem('sp_token');
+      const res = await fetch(path, {
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        ...opts,
+      });
+      const json = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data: json };
+    }
+
+    function setLoading(btn, loading) {
+      btn.disabled = loading;
+      btn.dataset.orig = btn.dataset.orig || btn.textContent;
+      btn.textContent = loading ? 'Please wait…' : btn.dataset.orig;
+    }
+
+    /* ── Auth state ──────────────────────────────────────────────────────── */
+    function updateNavForUser(user) {
+      const cta = document.querySelector('.nav-cta');
+      if (!cta) return;
+      if (user) {
+        cta.innerHTML = `
+          <span style="font-size:13px;color:var(--text-muted)">${user.email}</span>
+          <button class="btn btn-ghost" id="signOutBtn">Sign out</button>`;
+        $('signOutBtn').addEventListener('click', () => {
+          localStorage.removeItem('sp_token');
+          location.reload();
+        });
+      }
+    }
+
+    async function checkAuth() {
+      if (!localStorage.getItem('sp_token')) return;
+      const { ok, data } = await apiFetch('/api/auth/me');
+      if (ok) updateNavForUser(data.user);
+      else localStorage.removeItem('sp_token');
+    }
+
+    checkAuth();
+
+    /* ── Auth modal ──────────────────────────────────────────────────────── */
+    let authMode = 'login';
+
+    function openAuth(mode = 'login') {
+      authMode = mode;
+      $('tabLogin').classList.toggle('active', mode === 'login');
+      $('tabRegister').classList.toggle('active', mode === 'register');
+      $('authTitle').textContent = mode === 'login' ? 'Welcome back' : 'Create your account';
+      $('authSubmit').textContent = mode === 'login' ? 'Sign in' : 'Create account';
+      $('authOverlay').classList.add('open');
+      $('authEmail').focus();
+    }
+
+    $('authClose').addEventListener('click', () => $('authOverlay').classList.remove('open'));
+    $('authOverlay').addEventListener('click', e => { if (e.target === $('authOverlay')) $('authOverlay').classList.remove('open'); });
+    $('tabLogin').addEventListener('click', () => openAuth('login'));
+    $('tabRegister').addEventListener('click', () => openAuth('register'));
+
+    $('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('authSubmit');
+      const email = $('authEmail').value.trim();
+      const password = $('authPassword').value;
+      setLoading(btn, true);
+      const endpoint = authMode === 'login' ? '/api/auth/login' : '/api/auth/register';
+      const { ok, data } = await apiFetch(endpoint, {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setLoading(btn, false);
+      if (ok) {
+        localStorage.setItem('sp_token', data.token);
+        $('authOverlay').classList.remove('open');
+        updateNavForUser(data.user);
+        toast(authMode === 'login' ? 'Signed in!' : 'Account created — welcome!');
+      } else {
+        toast(data.error || 'Something went wrong.', 'error');
+      }
+    });
+
+    /* ── Demo modal ──────────────────────────────────────────────────────── */
+    function openDemo() {
+      $('demoOverlay').classList.add('open');
+      $('demoName').focus();
+    }
+
+    $('demoClose').addEventListener('click', () => $('demoOverlay').classList.remove('open'));
+    $('demoOverlay').addEventListener('click', e => { if (e.target === $('demoOverlay')) $('demoOverlay').classList.remove('open'); });
+
+    $('demoForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const btn = $('demoSubmit');
+      setLoading(btn, true);
+      const { ok, data } = await apiFetch('/api/demo', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: $('demoName').value.trim(),
+          email: $('demoEmail').value.trim(),
+          company: $('demoCompany').value.trim(),
+          message: $('demoMessage').value.trim(),
+        }),
+      });
+      setLoading(btn, false);
+      if (ok) {
+        $('demoOverlay').classList.remove('open');
+        $('demoForm').reset();
+        toast(data.message);
+      } else {
+        toast(data.error || 'Something went wrong.', 'error');
+      }
+    });
+
+    /* ── Waitlist (hero + CTA "Start writing free") ───────────────────────
+       Treat "Start writing free" as an email-first waitlist capture for
+       unauthenticated visitors; authenticated users go straight through.  */
+    async function handleStartFree(e) {
+      e.preventDefault();
+      if (localStorage.getItem('sp_token')) {
+        toast('You already have an account!');
+        return;
+      }
+      const email = prompt('Enter your email to join the beta waitlist:');
+      if (!email) return;
+      const { ok, data } = await apiFetch('/api/waitlist', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      });
+      toast(ok ? data.message : (data.error || 'Something went wrong.'), ok ? 'success' : 'error');
+    }
+
+    /* ── Stripe checkout (pricing buttons) ──────────────────────────────── */
+    async function handleCheckout(plan) {
+      if (!localStorage.getItem('sp_token')) { openAuth('register'); return; }
+      const { ok, data } = await apiFetch('/api/checkout', {
+        method: 'POST',
+        body: JSON.stringify({ plan }),
+      });
+      if (ok) {
+        window.location.href = data.url;
+      } else {
+        toast(data.error || 'Could not start checkout.', 'error');
+      }
+    }
+
+    /* ── Wire up every CTA ───────────────────────────────────────────────── */
+    document.addEventListener('DOMContentLoaded', () => {
+      // "Sign in" nav button
+      document.querySelectorAll('.btn-ghost').forEach(btn => {
+        if (btn.textContent.trim() === 'Sign in') {
+          btn.addEventListener('click', e => { e.preventDefault(); openAuth('login'); });
+        }
+      });
+
+      // "Start free" nav button
+      document.querySelectorAll('.btn-primary').forEach(btn => {
+        if (btn.textContent.trim() === 'Start free') {
+          btn.addEventListener('click', e => { e.preventDefault(); openAuth('register'); });
+        }
+      });
+
+      // "Start writing free" buttons (hero + CTA banner)
+      document.querySelectorAll('a.btn').forEach(a => {
+        if (a.textContent.trim() === 'Start writing free') {
+          a.addEventListener('click', handleStartFree);
+        }
+        if (a.textContent.trim() === 'Book a demo') {
+          a.addEventListener('click', e => { e.preventDefault(); openDemo(); });
+        }
+      });
+
+      // Pricing buttons
+      document.querySelectorAll('.pricing-card .btn').forEach(btn => {
+        const card = btn.closest('.pricing-card');
+        const planName = card?.querySelector('.pricing-name')?.textContent?.toLowerCase()?.trim();
+        if (planName === 'pro') {
+          btn.addEventListener('click', e => { e.preventDefault(); handleCheckout('pro'); });
+        } else if (planName === 'team') {
+          btn.addEventListener('click', e => { e.preventDefault(); handleCheckout('team'); });
+        } else if (planName === 'free') {
+          btn.addEventListener('click', e => { e.preventDefault(); openAuth('register'); });
+        }
+      });
+
+      // "See how it works" → scroll
+      document.querySelectorAll('a.btn').forEach(a => {
+        if (a.textContent.trim() === 'See how it works') {
+          a.href = '#how-it-works';
+        }
+      });
+
+      // Checkout success banner
+      if (new URLSearchParams(location.search).get('checkout') === 'success') {
+        toast('🎉 Subscription activated — welcome to Script Pilot Pro!');
+        history.replaceState({}, '', '/');
+      }
+    });
+  </script>
+
 </body>
 </html>
