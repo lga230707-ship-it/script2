@@ -1,0 +1,285 @@
+/* =========================================================================
+   Script Pilot AI — Design Tokens
+   colors_and_type.css
+
+   Substitutions:
+   - Display serif:  Fraunces  (closest free match for Fraunces / PP Editorial New)
+   - Body sans:      Inter     (closest free match for Inter / Geist)
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  /* ---- BRAND COLORS ----------------------------------------------------- */
+
+  /* Background scale — dark, slightly warm */
+  --bg-0:           #08050C;   /* page base, deepest */
+  --bg-1:           #0E0912;   /* surface */
+  --bg-2:           #15101A;   /* card */
+  --bg-3:           #1D1622;   /* card raised / hover */
+  --bg-4:           #261D2D;   /* input / divider */
+
+  /* Foreground scale — warm whites */
+  --fg-0:           #FFFFFF;   /* highest contrast (rare) */
+  --fg-1:           #F5EFEA;   /* primary copy */
+  --fg-2:           #C9C0C9;   /* secondary copy */
+  --fg-3:           #8A828F;   /* tertiary, helper */
+  --fg-4:           #5A525E;   /* quaternary, dotted-line, muted labels */
+  --fg-5:           #3A3340;   /* placeholder */
+
+  /* Brand accent — magenta -> pink -> orange gradient */
+  --accent-magenta: #C026D3;
+  --accent-pink:    #EC4899;
+  --accent-rose:    #F43F5E;
+  --accent-orange:  #F97316;
+
+  /* Single-token accents */
+  --accent:         var(--accent-pink);     /* default brand pink */
+  --accent-soft:    rgba(236, 72, 153, 0.18);
+  --accent-glow:    rgba(236, 72, 153, 0.32);
+
+  /* Signature gradient (use as background-image) */
+  --gradient-brand: linear-gradient(
+                      90deg,
+                      #C026D3 0%,
+                      #EC4899 45%,
+                      #F97316 100%
+                    );
+  --gradient-brand-soft: linear-gradient(
+                      90deg,
+                      rgba(192, 38, 211, 0.15) 0%,
+                      rgba(236, 72, 153, 0.15) 50%,
+                      rgba(249, 115, 22, 0.15) 100%
+                    );
+
+  /* Page glow — radial, sits behind hero */
+  --glow-corner:    radial-gradient(
+                      900px 600px at 0% 0%,
+                      rgba(192, 38, 211, 0.18) 0%,
+                      rgba(192, 38, 211, 0.00) 60%
+                    );
+
+  /* Semantic */
+  --semantic-success: #10B981;
+  --semantic-warning: #F59E0B;
+  --semantic-danger:  #F43F5E;
+
+  /* Border */
+  --border-1:       rgba(255, 255, 255, 0.06);
+  --border-2:       rgba(255, 255, 255, 0.10);
+  --border-accent:  rgba(236, 72, 153, 0.30);
+
+  /* ---- TYPOGRAPHY ------------------------------------------------------- */
+
+  --font-serif:     'Fraunces', 'PP Editorial New', 'Tiempos Headline', Georgia, serif;
+  --font-sans:      'Inter', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:      'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+
+  /* Type scale — display (serif) */
+  --t-display-xl:   80px;     /* hero */
+  --t-display-lg:   64px;
+  --t-display-md:   48px;
+  --t-display-sm:   36px;
+
+  /* Type scale — body (sans) */
+  --t-body-xl:      20px;     /* lead */
+  --t-body-lg:      17px;     /* default body */
+  --t-body-md:      15px;
+  --t-body-sm:      13px;
+  --t-body-xs:      11px;     /* tracked-out labels */
+
+  /* Line heights */
+  --lh-tight:       1.05;
+  --lh-snug:        1.2;
+  --lh-normal:      1.5;
+  --lh-relaxed:     1.65;
+
+  /* Letter spacing */
+  --ls-tight:       -0.02em;
+  --ls-display:     -0.025em;
+  --ls-normal:      0;
+  --ls-wide:        0.08em;
+  --ls-wider:       0.14em;   /* AGENT ROLE LABELS */
+
+  /* Weights */
+  --w-regular:      400;
+  --w-medium:       500;
+  --w-semibold:     600;
+  --w-bold:         700;
+
+  /* ---- SPACING ---------------------------------------------------------- */
+  --s-1:  4px;
+  --s-2:  8px;
+  --s-3:  12px;
+  --s-4:  16px;
+  --s-5:  24px;
+  --s-6:  32px;
+  --s-7:  48px;
+  --s-8:  64px;
+  --s-9:  96px;
+  --s-10: 128px;
+
+  /* ---- RADII ------------------------------------------------------------ */
+  --r-sm:    8px;
+  --r-md:    12px;   /* inputs */
+  --r-lg:    16px;   /* cards */
+  --r-xl:    20px;   /* big container cards */
+  --r-pill:  999px;
+
+  /* ---- SHADOWS / ELEVATION --------------------------------------------- */
+  --shadow-sm:      0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-md:      0 4px 12px rgba(0, 0, 0, 0.50);
+  --shadow-lg:      0 12px 32px -8px rgba(0, 0, 0, 0.60);
+  --shadow-glow:    0 20px 60px -20px rgba(236, 72, 153, 0.35);
+  --shadow-glow-soft: 0 0 40px -10px rgba(236, 72, 153, 0.25);
+  --shadow-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  /* ---- MOTION ----------------------------------------------------------- */
+  --ease-out:   cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in:    cubic-bezier(0.55, 0, 1, 0.45);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast:   180ms;
+  --dur-base:   320ms;
+  --dur-slow:   600ms;
+  --dur-hero:   900ms;
+
+  /* ---- BLUR ------------------------------------------------------------- */
+  --blur-chrome: blur(20px);
+  --blur-glass:  blur(24px);
+}
+
+/* =========================================================================
+   SEMANTIC TYPE STYLES
+   Use these classes (or extend them via @apply / composes) on real elements.
+   ========================================================================= */
+
+.h1, h1 {
+  font-family: var(--font-serif);
+  font-size: var(--t-display-xl);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-display);
+  color: var(--fg-1);
+}
+.h2, h2 {
+  font-family: var(--font-serif);
+  font-size: var(--t-display-lg);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-display);
+  color: var(--fg-1);
+}
+.h3, h3 {
+  font-family: var(--font-serif);
+  font-size: var(--t-display-md);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--ls-tight);
+  color: var(--fg-1);
+}
+.h4, h4 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: var(--w-semibold);
+  line-height: var(--lh-snug);
+  letter-spacing: var(--ls-tight);
+  color: var(--fg-1);
+}
+
+/* The signature italic-gradient accent inside a serif headline.
+   Use on a single word: <h1>Let your <span class="accent-word">results</span> write...</h1> */
+.accent-word {
+  font-style: italic;
+  background: var(--gradient-brand);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.lead, p.lead {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-xl);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-relaxed);
+  color: var(--fg-2);
+}
+.body, p {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-lg);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-relaxed);
+  color: var(--fg-2);
+}
+.body-sm, .small {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-sm);
+  font-weight: var(--w-regular);
+  line-height: var(--lh-normal);
+  color: var(--fg-3);
+}
+
+/* Tracked-out, all-caps role label — used under agent names */
+.eyebrow, .role-label {
+  font-family: var(--font-sans);
+  font-size: var(--t-body-xs);
+  font-weight: var(--w-semibold);
+  letter-spacing: var(--ls-wider);
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+
+/* Italic serif tagline — "Every week, smarter." */
+.tagline {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: var(--t-body-lg);
+  color: var(--fg-2);
+}
+
+code, .code {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  background: var(--bg-3);
+  border: 1px solid var(--border-1);
+  border-radius: var(--r-sm);
+  padding: 2px 6px;
+  color: var(--fg-1);
+}
+
+/* =========================================================================
+   PRIMITIVE: PILL BUTTON
+   ========================================================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: var(--t-body-md);
+  font-weight: var(--w-semibold);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out),
+              box-shadow var(--dur-base) var(--ease-out),
+              background var(--dur-base) var(--ease-out),
+              border-color var(--dur-base) var(--ease-out);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--gradient-brand);
+  color: #fff;
+  box-shadow: var(--shadow-glow);
+}
+.btn-primary:hover { filter: brightness(1.08); box-shadow: 0 24px 70px -18px rgba(236, 72, 153, 0.55); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-ghost {
+  background: rgba(255,255,255,0.04);
+  color: var(--fg-1);
+  border-color: var(--border-1);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.08); border-color: var(--border-2); }
+.btn-ghost:active { transform: scale(0.98); }
