@@ -1,1139 +1,236 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Script Pilot — AI-Powered Script Writing</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg:        #0b0d12;
-      --surface:   #12151e;
-      --surface-2: #1a1e2b;
-      --border:    rgba(255,255,255,0.08);
-      --accent:    #6c63ff;
-      --accent-2:  #a78bfa;
-      --accent-glow: rgba(108,99,255,0.35);
-      --text:      #f0f0f5;
-      --text-muted:#8b8fa8;
-      --text-dim:  #5a5d72;
-      --radius:    12px;
-      --radius-lg: 20px;
-      --max-w:     1160px;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── Utility ── */
-    .container {
-      max-width: var(--max-w);
-      margin: 0 auto;
-      padding: 0 24px;
-    }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(108,99,255,0.12);
-      border: 1px solid rgba(108,99,255,0.3);
-      color: var(--accent-2);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 12px;
-      border-radius: 100px;
-    }
-    .badge .dot {
-      width: 6px; height: 6px;
-      background: var(--accent-2);
-      border-radius: 50%;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    /* ── Nav ── */
-    nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 1px solid var(--border);
-      background: rgba(11,13,18,0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-    }
-    .nav-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 64px;
-    }
-    .logo {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text);
-      letter-spacing: -0.02em;
-    }
-    .logo-icon {
-      width: 32px; height: 32px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      border-radius: 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .logo-icon svg { width: 18px; height: 18px; }
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 32px;
-      list-style: none;
-    }
-    .nav-links a {
-      color: var(--text-muted);
-      text-decoration: none;
-      font-size: 14px;
-      font-weight: 500;
-      transition: color 0.2s;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .nav-cta {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 20px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-muted);
-    }
-    .btn-ghost:hover { color: var(--text); }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      box-shadow: 0 0 20px var(--accent-glow);
-    }
-    .btn-primary:hover {
-      background: #7c74ff;
-      box-shadow: 0 0 30px var(--accent-glow);
-      transform: translateY(-1px);
-    }
-    .btn-lg {
-      padding: 14px 28px;
-      font-size: 15px;
-      border-radius: 10px;
-    }
-    .btn-outline {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-outline:hover {
-      border-color: rgba(255,255,255,0.2);
-      background: var(--surface);
-    }
-
-    /* ── Hero ── */
-    .hero {
-      padding: 100px 0 80px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .hero::before {
-      content: '';
-      position: absolute;
-      top: -200px; left: 50%;
-      transform: translateX(-50%);
-      width: 800px; height: 600px;
-      background: radial-gradient(ellipse, rgba(108,99,255,0.18) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .hero-badge { margin-bottom: 28px; }
-    .hero h1 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: clamp(40px, 7vw, 72px);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -0.03em;
-      margin-bottom: 24px;
-      max-width: 820px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .hero h1 em {
-      font-style: italic;
-      font-weight: 300;
-      color: var(--accent-2);
-    }
-    .hero-sub {
-      font-size: 18px;
-      color: var(--text-muted);
-      max-width: 540px;
-      margin: 0 auto 40px;
-      line-height: 1.7;
-    }
-    .hero-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 64px;
-    }
-    .hero-social-proof {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      color: var(--text-muted);
-      font-size: 13px;
-    }
-    .avatars {
-      display: flex;
-    }
-    .avatars img, .avatar-placeholder {
-      width: 30px; height: 30px;
-      border-radius: 50%;
-      border: 2px solid var(--bg);
-      margin-left: -8px;
-      object-fit: cover;
-    }
-    .avatars .avatar-placeholder {
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: white;
-    }
-    .avatars .avatar-placeholder:first-child { margin-left: 0; }
-    .stars { color: #f59e0b; letter-spacing: 1px; }
-
-    /* ── Editor Preview ── */
-    .editor-preview {
-      max-width: 900px;
-      margin: 0 auto;
-      border-radius: var(--radius-lg);
-      border: 1px solid var(--border);
-      background: var(--surface);
-      overflow: hidden;
-      box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 0 1px var(--border);
-    }
-    .editor-topbar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 18px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-2);
-    }
-    .window-dots { display: flex; gap: 6px; }
-    .window-dot {
-      width: 12px; height: 12px;
-      border-radius: 50%;
-    }
-    .dot-red   { background: #ff5f57; }
-    .dot-yellow{ background: #ffbd2e; }
-    .dot-green { background: #28c840; }
-    .editor-title {
-      flex: 1;
-      text-align: center;
-      font-size: 12px;
-      color: var(--text-dim);
-      font-weight: 500;
-    }
-    .editor-body {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-    .editor-pane {
-      padding: 24px 28px;
-    }
-    .editor-pane + .editor-pane {
-      border-left: 1px solid var(--border);
-    }
-    .pane-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 16px;
-    }
-    .script-lines { font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.9; }
-    .line-scene { color: #60a5fa; font-weight: 700; }
-    .line-action { color: var(--text-muted); }
-    .line-char { color: #a78bfa; font-weight: 700; text-align: center; padding-left: 40%; }
-    .line-dialogue { color: var(--text); padding-left: 20%; padding-right: 20%; }
-    .ai-suggestion {
-      background: rgba(108,99,255,0.08);
-      border: 1px solid rgba(108,99,255,0.2);
-      border-radius: 8px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-    }
-    .ai-suggestion-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-2);
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ai-suggestion p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
-    .ai-action-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 10px;
-    }
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 500;
-      padding: 4px 10px;
-      border-radius: 100px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .chip:hover { border-color: var(--accent); color: var(--accent-2); }
-
-    /* ── Logos ── */
-    .logos-section {
-      padding: 48px 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-    }
-    .logos-label {
-      text-align: center;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 28px;
-    }
-    .logos-grid {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 48px;
-      flex-wrap: wrap;
-    }
-    .logo-item {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--text-dim);
-      letter-spacing: -0.02em;
-      opacity: 0.6;
-      transition: opacity 0.2s;
-    }
-    .logo-item:hover { opacity: 1; }
-
-    /* ── Features ── */
-    .section {
-      padding: 96px 0;
-    }
-    .section-header {
-      text-align: center;
-      margin-bottom: 64px;
-    }
-    .section-header .badge { margin-bottom: 16px; }
-    .section-header h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: clamp(28px, 4vw, 44px);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      margin-bottom: 16px;
-    }
-    .section-header p {
-      font-size: 17px;
-      color: var(--text-muted);
-      max-width: 520px;
-      margin: 0 auto;
-    }
-    .features-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .feature-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-      transition: border-color 0.2s, transform 0.2s;
-    }
-    .feature-card:hover {
-      border-color: rgba(108,99,255,0.3);
-      transform: translateY(-2px);
-    }
-    .feature-icon {
-      width: 44px; height: 44px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-      font-size: 20px;
-    }
-    .feature-card h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 8px;
-      letter-spacing: -0.01em;
-    }
-    .feature-card p {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
-
-    /* ── How it works ── */
-    .steps-container {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 0;
-      position: relative;
-    }
-    .steps-container::before {
-      content: '';
-      position: absolute;
-      top: 28px;
-      left: calc(16.66% + 16px);
-      right: calc(16.66% + 16px);
-      height: 1px;
-      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent));
-      opacity: 0.3;
-    }
-    .step {
-      text-align: center;
-      padding: 0 24px;
-      position: relative;
-    }
-    .step-num {
-      width: 56px; height: 56px;
-      border-radius: 50%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 0 auto 20px;
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--accent-2);
-      position: relative;
-      z-index: 1;
-    }
-    .step h3 {
-      font-size: 16px;
-      font-weight: 600;
-      margin-bottom: 10px;
-      letter-spacing: -0.01em;
-    }
-    .step p {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.65;
-    }
-
-    /* ── Testimonials ── */
-    .testimonials-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-    }
-    .testimonial-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 28px;
-    }
-    .testimonial-stars {
-      color: #f59e0b;
-      font-size: 14px;
-      margin-bottom: 14px;
-      letter-spacing: 2px;
-    }
-    .testimonial-text {
-      font-size: 14px;
-      color: var(--text-muted);
-      line-height: 1.7;
-      margin-bottom: 20px;
-    }
-    .testimonial-author {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .author-avatar {
-      width: 38px; height: 38px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 700;
-      color: white;
-      flex-shrink: 0;
-    }
-    .author-name {
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .author-role {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    /* ── Pricing ── */
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 20px;
-      align-items: start;
-    }
-    .pricing-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 32px 28px;
-      position: relative;
-      transition: border-color 0.2s;
-    }
-    .pricing-card.featured {
-      border-color: var(--accent);
-      background: linear-gradient(160deg, rgba(108,99,255,0.08), var(--surface));
-      box-shadow: 0 0 40px var(--accent-glow);
-    }
-    .pricing-badge {
-      position: absolute;
-      top: -12px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: var(--accent);
-      color: white;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 14px;
-      border-radius: 100px;
-      white-space: nowrap;
-    }
-    .pricing-name {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      margin-bottom: 12px;
-    }
-    .pricing-price {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      margin-bottom: 6px;
-    }
-    .price-amount {
-      font-size: 42px;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-    }
-    .price-period {
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-    .pricing-desc {
-      font-size: 13px;
-      color: var(--text-dim);
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }
-    .pricing-divider {
-      height: 1px;
-      background: var(--border);
-      margin-bottom: 20px;
-    }
-    .pricing-features { list-style: none; margin-bottom: 28px; }
-    .pricing-features li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 14px;
-      color: var(--text-muted);
-      margin-bottom: 10px;
-      line-height: 1.5;
-    }
-    .pricing-features li .check {
-      flex-shrink: 0;
-      width: 16px; height: 16px;
-      border-radius: 50%;
-      background: rgba(108,99,255,0.2);
-      color: var(--accent-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      margin-top: 2px;
-    }
-    .pricing-features li.disabled { opacity: 0.4; }
-    .pricing-features li.disabled .check {
-      background: var(--surface-2);
-      color: var(--text-dim);
-    }
-    .btn-block { width: 100%; justify-content: center; }
-
-    /* ── CTA Banner ── */
-    .cta-banner {
-      margin: 0 auto;
-      max-width: 860px;
-      border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, rgba(108,99,255,0.15), rgba(167,139,250,0.1));
-      border: 1px solid rgba(108,99,255,0.25);
-      padding: 72px 48px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .cta-banner::before {
-      content: '';
-      position: absolute;
-      top: -100px; left: 50%;
-      transform: translateX(-50%);
-      width: 500px; height: 400px;
-      background: radial-gradient(ellipse, rgba(108,99,255,0.2) 0%, transparent 70%);
-      pointer-events: none;
-    }
-    .cta-banner h2 {
-      font-family: 'Fraunces', Georgia, serif;
-      font-size: clamp(26px, 4vw, 40px);
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      margin-bottom: 16px;
-    }
-    .cta-banner p {
-      font-size: 16px;
-      color: var(--text-muted);
-      margin-bottom: 32px;
-    }
-    .cta-banner-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    /* ── Footer ── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 48px 0 32px;
-    }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-      gap: 48px;
-      margin-bottom: 48px;
-    }
-    .footer-brand p {
-      font-size: 14px;
-      color: var(--text-dim);
-      margin-top: 14px;
-      max-width: 240px;
-      line-height: 1.65;
-    }
-    .footer-col h4 {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-      margin-bottom: 16px;
-    }
-    .footer-col ul { list-style: none; }
-    .footer-col ul li { margin-bottom: 10px; }
-    .footer-col ul a {
-      font-size: 14px;
-      color: var(--text-muted);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-    .footer-col ul a:hover { color: var(--text); }
-    .footer-bottom {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 24px;
-      border-top: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--text-dim);
-    }
-    .footer-bottom-links {
-      display: flex;
-      gap: 24px;
-    }
-    .footer-bottom-links a {
-      color: var(--text-dim);
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-    .footer-bottom-links a:hover { color: var(--text-muted); }
-
-    /* ── Animations ── */
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
-
-    /* ── Responsive ── */
-    @media (max-width: 900px) {
-      .nav-links { display: none; }
-      .features-grid,
-      .testimonials-grid,
-      .pricing-grid { grid-template-columns: 1fr; }
-      .steps-container { grid-template-columns: 1fr; gap: 32px; }
-      .steps-container::before { display: none; }
-      .editor-body { grid-template-columns: 1fr; }
-      .editor-pane + .editor-pane { border-left: none; border-top: 1px solid var(--border); }
-      .footer-grid { grid-template-columns: 1fr 1fr; }
-      .cta-banner { padding: 48px 28px; }
-    }
-    @media (max-width: 600px) {
-      .hero { padding: 64px 0 48px; }
-      .footer-grid { grid-template-columns: 1fr; gap: 32px; }
-      .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
-    }
-  </style>
+<meta charset="utf-8">
+<title>Script Pilot AI — Stop guessing what to post</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
+  <div class="page-bg" id="page-bg"></div>
+  <main id="top">
+    <div id="root"></div>
+  </main>
 
-  <!-- Nav -->
-  <nav>
-    <div class="container nav-inner">
-      <a href="#" class="logo">
-        <div class="logo-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-            <path d="M2 17l10 5 10-5"/>
-            <path d="M2 12l10 5 10-5"/>
-          </svg>
-        </div>
-        Script Pilot
-      </a>
-      <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#how-it-works">How it works</a></li>
-        <li><a href="#pricing">Pricing</a></li>
-        <li><a href="#testimonials">Reviews</a></li>
-      </ul>
-      <div class="nav-cta">
-        <a href="#" class="btn btn-ghost">Sign in</a>
-        <a href="#" class="btn btn-primary">Start free</a>
-      </div>
-    </div>
-  </nav>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
 
-  <!-- Hero -->
-  <section class="hero">
-    <div class="container">
-      <div class="hero-badge">
-        <span class="badge"><span class="dot"></span>Now in public beta</span>
-      </div>
-      <h1>Write better scripts,<br /><em>ten times faster</em></h1>
-      <p class="hero-sub">
-        Script Pilot is the AI co-writer that understands story structure,
-        character voice, and pacing — so you can focus on the ideas that matter.
-      </p>
-      <div class="hero-actions">
-        <a href="#" class="btn btn-primary btn-lg">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          Start writing free
-        </a>
-        <a href="#" class="btn btn-outline btn-lg">See how it works</a>
-      </div>
+  <script type="text/babel" src="primitives.jsx"></script>
+  <script type="text/babel" src="agents.jsx"></script>
+  <script type="text/babel" src="demo.jsx"></script>
+  <script type="text/babel" src="sections.jsx"></script>
+  <script type="text/babel" src="hero.jsx"></script>
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
 
-      <!-- Editor preview -->
-      <div class="editor-preview">
-        <div class="editor-topbar">
-          <div class="window-dots">
-            <div class="window-dot dot-red"></div>
-            <div class="window-dot dot-yellow"></div>
-            <div class="window-dot dot-green"></div>
+  <script type="text/babel">
+    const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+      "heroVariant": "A",
+      "gradientPreset": "Magenta · Pink · Orange",
+      "glowIntensity": 100
+    }/*EDITMODE-END*/;
+
+    const GRADIENT_PRESETS = {
+      'Magenta · Pink · Orange': { a: '#C026D3', b: '#EC4899', c: '#F97316' },
+      'Violet · Indigo · Cyan':  { a: '#8B5CF6', b: '#6366F1', c: '#22D3EE' },
+      'Crimson · Rose · Amber':  { a: '#DC2626', b: '#F43F5E', c: '#F59E0B' },
+      'Emerald · Teal · Lime':   { a: '#10B981', b: '#14B8A6', c: '#A3E635' },
+      'Mono · Pearl':                 { a: '#E5E7EB', b: '#A1A1AA', c: '#6B7280' },
+    };
+
+    function applyGradient(name) {
+      const p = GRADIENT_PRESETS[name] || GRADIENT_PRESETS['Magenta · Pink · Orange'];
+      const root = document.documentElement;
+      root.style.setProperty('--grad-a', p.a);
+      root.style.setProperty('--grad-b', p.b);
+      root.style.setProperty('--grad-c', p.c);
+    }
+    function applyGlow(scale) {
+      document.documentElement.style.setProperty('--glow-scale', String(scale / 100));
+    }
+
+    function App() {
+      const { values, setTweak } = useTweaks(TWEAK_DEFAULTS);
+      const [active, setActive] = React.useState(4);
+
+      const lastInteractRef = React.useRef(0);
+      React.useEffect(() => {
+        const t = setInterval(() => {
+          if (Date.now() - lastInteractRef.current < 4000) return;
+          setActive(i => (i + 1) % 5);
+        }, 3400);
+        return () => clearInterval(t);
+      }, []);
+      const handleActive = (i) => {
+        lastInteractRef.current = Date.now();
+        setActive(i);
+      };
+
+      React.useEffect(() => { applyGradient(values.gradientPreset); }, [values.gradientPreset]);
+      React.useEffect(() => { applyGlow(values.glowIntensity); }, [values.glowIntensity]);
+
+      return (
+        <React.Fragment>
+          <Nav />
+          <Hero variant={values.heroVariant} active={active} setActive={handleActive} />
+
+          <div className="section tight" style={{ paddingTop: 24 }}>
+            <Reveal><LogoStrip /></Reveal>
           </div>
-          <span class="editor-title">untitled_pilot.fdx — Script Pilot</span>
-        </div>
-        <div class="editor-body">
-          <div class="editor-pane">
-            <div class="pane-label">Script</div>
-            <div class="script-lines">
-              <div class="line-scene">INT. COFFEE SHOP - DAY</div>
-              <div class="line-action">MAYA sits alone at a corner table, staring at a blank notebook.</div>
-              <div class="line-char">MAYA</div>
-              <div class="line-dialogue">(to herself)<br />Just one good sentence. That's all I need.</div>
-              <div class="line-action">A STRANGER sits across from her uninvited.</div>
-              <div class="line-char">STRANGER</div>
-              <div class="line-dialogue">The first sentence is a lie anyway. Everyone knows that.</div>
-            </div>
-          </div>
-          <div class="editor-pane">
-            <div class="pane-label">AI Co-pilot</div>
-            <div class="ai-suggestion">
-              <div class="ai-suggestion-label">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                Suggested next beat
+
+          <section id="how-it-works" className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 56, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>How it works</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 900 }}>
+                  Four steps in. <span className="gradient-text">Compounding</span> out.
+                </h2>
+                <p style={{ fontFamily: 'Inter, sans-serif', fontSize: 18, lineHeight: 1.6, color: '#C9C0C9', maxWidth: 640, margin: 0 }}>
+                  Onboard once, approve weekly, watch each week beat the last. The loop is the product.
+                </p>
               </div>
-              <p>Maya closes her notebook. The Stranger smiles like someone who's been waiting for this conversation for years.</p>
-              <div class="ai-action-chips">
-                <button class="chip">✓ Accept</button>
-                <button class="chip">↻ Regenerate</button>
-                <button class="chip">✏️ Edit</button>
+            </Reveal>
+            <HowItWorks />
+          </section>
+
+          <section id="agents" className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 48, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>Meet the five-agent team</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 980 }}>
+                  Not one prompt. <span className="gradient-text">Five</span> specialists handing off in a loop.
+                </h2>
+                <p style={{ fontFamily: 'Inter, sans-serif', fontSize: 18, lineHeight: 1.6, color: '#C9C0C9', maxWidth: 720, margin: 0 }}>
+                  Most AI tools generate. Script Pilot researches, writes, checks, publishes, and rewrites the brief — automatically.
+                </p>
               </div>
-            </div>
-            <div class="ai-suggestion">
-              <div class="ai-suggestion-label">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                Story note
+            </Reveal>
+            <Reveal delay={120}><AgentDeepDive /></Reveal>
+          </section>
+
+          <section id="playground" className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 48, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>Try it · live</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 880 }}>
+                  Type a brand. <span className="gradient-text">Watch</span> next week appear.
+                </h2>
               </div>
-              <p>This is a strong inciting incident. Consider giving the Stranger a prop to increase visual intrigue on first impression.</p>
-            </div>
-          </div>
-        </div>
-      </div>
+            </Reveal>
+            <Reveal delay={120}><Playground /></Reveal>
+          </section>
 
-      <div class="hero-social-proof" style="margin-top:32px;">
-        <div class="avatars">
-          <div class="avatar-placeholder">JL</div>
-          <div class="avatar-placeholder">SR</div>
-          <div class="avatar-placeholder">MK</div>
-          <div class="avatar-placeholder">+</div>
-        </div>
-        <div class="stars">★★★★★</div>
-        <span>Loved by <strong style="color:var(--text)">2,400+</strong> writers and filmmakers</span>
-      </div>
-    </div>
-  </section>
+          <section className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 48, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>Inside the cockpit</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 880 }}>
+                  One dashboard. <span className="gradient-text">Five</span> agents working below it.
+                </h2>
+              </div>
+            </Reveal>
+            <Reveal delay={120}><DashboardPreview /></Reveal>
+          </section>
 
-  <!-- Logos -->
-  <div class="logos-section">
-    <div class="container">
-      <p class="logos-label">Writers from teams at</p>
-      <div class="logos-grid">
-        <span class="logo-item">Sundance</span>
-        <span class="logo-item">Netflix</span>
-        <span class="logo-item">A24</span>
-        <span class="logo-item">WME</span>
-        <span class="logo-item">Blumhouse</span>
-        <span class="logo-item">HBO</span>
-      </div>
-    </div>
-  </div>
+          <section className="section tight">
+            <Reveal>
+              <div style={{ marginBottom: 32, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
+                <span className="eyebrow-cap">By the numbers · Q2 2026</span>
+              </div>
+            </Reveal>
+            <Reveal delay={100}><StatsBand /></Reveal>
+          </section>
 
-  <!-- Features -->
-  <section class="section" id="features">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge">Features</span>
-        <h2>Everything you need to<br />write your best work</h2>
-        <p>From first draft to final polish, Script Pilot keeps up with the pace of your imagination.</p>
-      </div>
-      <div class="features-grid">
-        <div class="feature-card">
-          <div class="feature-icon" style="background:rgba(108,99,255,0.12);">✍️</div>
-          <h3>Proper Script Formatting</h3>
-          <p>Industry-standard formatting happens automatically as you type. Sluglines, action, dialogue — always perfect.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon" style="background:rgba(167,139,250,0.12);">🧠</div>
-          <h3>AI Scene Suggestions</h3>
-          <p>Get contextually aware beat suggestions, alternative lines, and story arc notes without leaving the page.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon" style="background:rgba(96,165,250,0.12);">🎭</div>
-          <h3>Character Voice Lock</h3>
-          <p>Train the AI on each character's voice. It'll keep dialogue consistent across every scene, every draft.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon" style="background:rgba(52,211,153,0.12);">📋</div>
-          <h3>Story Bible Generator</h3>
-          <p>Automatically generate a living story bible from your script — character bios, timelines, and world notes.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon" style="background:rgba(251,191,36,0.12);">⚡</div>
-          <h3>Real-time Collaboration</h3>
-          <p>Write with co-writers in real-time. Leave inline comments, track revisions, and see changes live.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon" style="background:rgba(244,114,182,0.12);">📤</div>
-          <h3>Export Anywhere</h3>
-          <p>Export to Final Draft, PDF, Fountain, or Highland in one click. Submission-ready in seconds.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+          <section id="testimonials" className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 48, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>What teams report</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 900 }}>
+                  Sunday-night strategy <span className="gradient-text">retired</span>.
+                </h2>
+              </div>
+            </Reveal>
+            <Testimonials />
+          </section>
 
-  <!-- How it works -->
-  <section class="section" id="how-it-works" style="background: var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge">How it works</span>
-        <h2>From blank page to<br />finished draft</h2>
-        <p>Three simple steps stand between you and a screenplay you're proud of.</p>
-      </div>
-      <div class="steps-container">
-        <div class="step">
-          <div class="step-num">01</div>
-          <h3>Start with an idea</h3>
-          <p>Paste a logline, a scene idea, or just a mood. Script Pilot generates a first scene to get you unstuck.</p>
-        </div>
-        <div class="step">
-          <div class="step-num">02</div>
-          <h3>Write with your co-pilot</h3>
-          <p>As you write, the AI suggests the next beat, flags pacing issues, and keeps character voices consistent.</p>
-        </div>
-        <div class="step">
-          <div class="step-num">03</div>
-          <h3>Refine and export</h3>
-          <p>Polish with one-click rewriting tools, coverage reports, and export directly to your preferred format.</p>
-        </div>
-      </div>
-    </div>
-  </section>
+          <section id="pricing" className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>Pricing</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 880 }}>
+                  Pay for the <span className="gradient-text">team</span>. Not the seats.
+                </h2>
+                <p style={{ fontFamily: 'Inter, sans-serif', fontSize: 18, lineHeight: 1.6, color: '#C9C0C9', maxWidth: 600, margin: 0 }}>
+                  All five agents in every plan. The cost scales with output, not headcount.
+                </p>
+              </div>
+            </Reveal>
+            <Reveal delay={120}><Pricing /></Reveal>
+          </section>
 
-  <!-- Testimonials -->
-  <section class="section" id="testimonials">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge">Reviews</span>
-        <h2>Writers love Script Pilot</h2>
-        <p>From first-timers to seasoned pros, here's what they have to say.</p>
-      </div>
-      <div class="testimonials-grid">
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">"I finished my first feature script in six weeks. The AI never wrote it for me — it just kept me from getting stuck. That's exactly what I needed."</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">JL</div>
-            <div>
-              <div class="author-name">Jamie Liu</div>
-              <div class="author-role">Screenwriter, Sundance Lab Fellow</div>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">"The character voice feature is genuinely magic. I write a 60-page pilot with four distinct characters and the AI keeps each one sharp. No other tool does this."</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">SR</div>
-            <div>
-              <div class="author-name">Sam Rivera</div>
-              <div class="author-role">TV Writer, Staff Writer at HBO</div>
-            </div>
-          </div>
-        </div>
-        <div class="testimonial-card">
-          <div class="testimonial-stars">★★★★★</div>
-          <p class="testimonial-text">"Switched from Final Draft after 11 years. The real-time collaboration alone is worth it for our writers' room. The AI is a bonus that's actually useful."</p>
-          <div class="testimonial-author">
-            <div class="author-avatar">MK</div>
-            <div>
-              <div class="author-name">Maya Kim</div>
-              <div class="author-role">Showrunner, A24 Series</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
+          <section id="faq" className="section">
+            <Reveal>
+              <div style={{ textAlign: 'center', marginBottom: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
+                <EyebrowPill>FAQ</EyebrowPill>
+                <h2 className="h-section" style={{ maxWidth: 760 }}>
+                  The <span className="gradient-text">honest</span> answers.
+                </h2>
+              </div>
+            </Reveal>
+            <Reveal delay={120}><FAQ /></Reveal>
+          </section>
 
-  <!-- Pricing -->
-  <section class="section" id="pricing" style="background: var(--surface); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
-    <div class="container">
-      <div class="section-header">
-        <span class="badge">Pricing</span>
-        <h2>Simple, honest pricing</h2>
-        <p>Start free. Upgrade when you're ready to take your writing seriously.</p>
-      </div>
-      <div class="pricing-grid">
+          <section className="section">
+            <Reveal><FinalCTA /></Reveal>
+          </section>
 
-        <div class="pricing-card">
-          <div class="pricing-name">Free</div>
-          <div class="pricing-price">
-            <span class="price-amount">$0</span>
-            <span class="price-period">/ month</span>
-          </div>
-          <p class="pricing-desc">Perfect for getting started and testing the waters.</p>
-          <div class="pricing-divider"></div>
-          <ul class="pricing-features">
-            <li><span class="check">✓</span>3 scripts (up to 30 pages each)</li>
-            <li><span class="check">✓</span>Industry-standard formatting</li>
-            <li><span class="check">✓</span>50 AI suggestions / month</li>
-            <li><span class="check">✓</span>PDF export</li>
-            <li class="disabled"><span class="check">—</span>Character voice lock</li>
-            <li class="disabled"><span class="check">—</span>Collaboration</li>
-            <li class="disabled"><span class="check">—</span>Story bible</li>
-          </ul>
-          <a href="#" class="btn btn-outline btn-block">Get started free</a>
-        </div>
+          <SiteFooter />
 
-        <div class="pricing-card featured">
-          <div class="pricing-badge">Most popular</div>
-          <div class="pricing-name">Pro</div>
-          <div class="pricing-price">
-            <span class="price-amount">$19</span>
-            <span class="price-period">/ month</span>
-          </div>
-          <p class="pricing-desc">For serious writers who want every advantage.</p>
-          <div class="pricing-divider"></div>
-          <ul class="pricing-features">
-            <li><span class="check">✓</span>Unlimited scripts</li>
-            <li><span class="check">✓</span>Unlimited AI suggestions</li>
-            <li><span class="check">✓</span>Character voice lock</li>
-            <li><span class="check">✓</span>Story bible generator</li>
-            <li><span class="check">✓</span>All export formats</li>
-            <li><span class="check">✓</span>Coverage reports</li>
-            <li class="disabled"><span class="check">—</span>Team collaboration</li>
-          </ul>
-          <a href="#" class="btn btn-primary btn-block">Start 14-day trial</a>
-        </div>
+          <TweaksPanel title="Tweaks">
+            <TweakSection label="Hero variant">
+              <TweakRadio
+                label="Layout"
+                value={values.heroVariant}
+                options={[
+                  { value: 'A', label: 'Two-col' },
+                  { value: 'B', label: 'Editorial' },
+                  { value: 'C', label: 'Console' },
+                ]}
+                onChange={(v) => setTweak('heroVariant', v)}
+              />
+            </TweakSection>
+            <TweakSection label="Brand gradient">
+              <TweakSelect
+                label="Preset"
+                value={values.gradientPreset}
+                options={Object.keys(GRADIENT_PRESETS)}
+                onChange={(v) => setTweak('gradientPreset', v)}
+              />
+              <div style={{
+                height: 28, borderRadius: 999,
+                background: 'linear-gradient(90deg, var(--grad-a), var(--grad-b), var(--grad-c))',
+                margin: '4px 0',
+                boxShadow: '0 8px 24px -8px rgba(236,72,153,0.50)',
+              }} />
+            </TweakSection>
+            <TweakSection label="Background glow">
+              <TweakSlider
+                label="Intensity"
+                value={values.glowIntensity}
+                min={0} max={200} step={5} unit="%"
+                onChange={(v) => setTweak('glowIntensity', v)}
+              />
+            </TweakSection>
+          </TweaksPanel>
+        </React.Fragment>
+      );
+    }
 
-        <div class="pricing-card">
-          <div class="pricing-name">Team</div>
-          <div class="pricing-price">
-            <span class="price-amount">$49</span>
-            <span class="price-period">/ month</span>
-          </div>
-          <p class="pricing-desc">For writers' rooms and production companies.</p>
-          <div class="pricing-divider"></div>
-          <ul class="pricing-features">
-            <li><span class="check">✓</span>Everything in Pro</li>
-            <li><span class="check">✓</span>Up to 10 seats</li>
-            <li><span class="check">✓</span>Real-time collaboration</li>
-            <li><span class="check">✓</span>Shared script library</li>
-            <li><span class="check">✓</span>Admin controls</li>
-            <li><span class="check">✓</span>Priority support</li>
-            <li><span class="check">✓</span>Custom AI voice profiles</li>
-          </ul>
-          <a href="#" class="btn btn-outline btn-block">Start free trial</a>
-        </div>
+    applyGradient(TWEAK_DEFAULTS.gradientPreset);
+    applyGlow(TWEAK_DEFAULTS.glowIntensity);
 
-      </div>
-    </div>
-  </section>
-
-  <!-- CTA Banner -->
-  <section class="section">
-    <div class="container">
-      <div class="cta-banner">
-        <h2>Your best script is<br />waiting to be written</h2>
-        <p>Join 2,400+ writers who've found their co-pilot. No credit card required.</p>
-        <div class="cta-banner-actions">
-          <a href="#" class="btn btn-primary btn-lg">Start writing free</a>
-          <a href="#" class="btn btn-outline btn-lg">Book a demo</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Footer -->
-  <footer>
-    <div class="container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <a href="#" class="logo">
-            <div class="logo-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z"/>
-                <path d="M2 17l10 5 10-5"/>
-                <path d="M2 12l10 5 10-5"/>
-              </svg>
-            </div>
-            Script Pilot
-          </a>
-          <p>AI-powered script writing for the next generation of storytellers.</p>
-        </div>
-        <div class="footer-col">
-          <h4>Product</h4>
-          <ul>
-            <li><a href="#">Features</a></li>
-            <li><a href="#">Pricing</a></li>
-            <li><a href="#">Changelog</a></li>
-            <li><a href="#">Roadmap</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Resources</h4>
-          <ul>
-            <li><a href="#">Documentation</a></li>
-            <li><a href="#">Templates</a></li>
-            <li><a href="#">Blog</a></li>
-            <li><a href="#">Community</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h4>Company</h4>
-          <ul>
-            <li><a href="#">About</a></li>
-            <li><a href="#">Careers</a></li>
-            <li><a href="#">Press</a></li>
-            <li><a href="#">Contact</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 Script Pilot, Inc. All rights reserved.</span>
-        <div class="footer-bottom-links">
-          <a href="#">Privacy</a>
-          <a href="#">Terms</a>
-          <a href="#">Cookies</a>
-        </div>
-      </div>
-    </div>
-  </footer>
-
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
 </body>
 </html>
